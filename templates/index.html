@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Radar | Google Cloud Updates</title>
+    <meta name="description" content="Track, search, and tweet the latest BigQuery release notes and features in a beautiful, real-time dashboard.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Favicon (Fallback to high quality SVG) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2005/svg' viewBox='0 0 24 24' fill='%25233b82f6'%3E%3Cpath d='M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z'/%3E%3C/svg%3E">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar or Header Panel -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="icon-wrapper">
+                    <svg class="cloud-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="url(#blueGradient)"/>
+                        <defs>
+                            <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#3b82f6" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="pulse-ring"></div>
+                </div>
+                <div>
+                    <h1>BQ Release Radar</h1>
+                    <p class="subtitle">Real-time BigQuery updates tracker</p>
+                </div>
+            </div>
+            
+            <!-- Controls (Refresh and Info) -->
+            <div class="header-controls">
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section id="statsSection" class="stats-grid">
+            <div class="stat-card" data-category="All">
+                <div class="stat-icon all-icon">📊</div>
+                <div class="stat-info">
+                    <h3 id="statTotal">0</h3>
+                    <p>Total Updates</p>
+                </div>
+            </div>
+            <div class="stat-card" data-category="Feature">
+                <div class="stat-icon feature-icon">✨</div>
+                <div class="stat-info">
+                    <h3 id="statFeatures">0</h3>
+                    <p>Features</p>
+                </div>
+            </div>
+            <div class="stat-card" data-category="Announcement">
+                <div class="stat-icon announcement-icon">📢</div>
+                <div class="stat-info">
+                    <h3 id="statAnnouncements">0</h3>
+                    <p>Announcements</p>
+                </div>
+            </div>
+            <div class="stat-card" data-category="Issue">
+                <div class="stat-icon issue-icon">⚠️</div>
+                <div class="stat-info">
+                    <h3 id="statIssues">0</h3>
+                    <p>Issues / Fixes</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search Section -->
+        <section class="filter-section">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search release notes by keywords (e.g. Gemini, SQL, query)..." aria-label="Search release notes">
+                <button id="clearSearchBtn" class="clear-btn" aria-label="Clear Search">&times;</button>
+            </div>
+            
+            <div class="filters-row">
+                <div class="category-tabs" id="categoryTabs" role="tablist">
+                    <button class="tab-btn active" data-filter="All" role="tab" aria-selected="true">All</button>
+                    <button class="tab-btn" data-filter="Feature" role="tab" aria-selected="false">Features</button>
+                    <button class="tab-btn" data-filter="Announcement" role="tab" aria-selected="false">Announcements</button>
+                    <button class="tab-btn" data-filter="Issue" role="tab" aria-selected="false">Issues</button>
+                    <button class="tab-btn" data-filter="Changed" role="tab" aria-selected="false">Changed</button>
+                    <button class="tab-btn" data-filter="Deprecated" role="tab" aria-selected="false">Deprecated</button>
+                </div>
+                
+                <div class="sort-selector">
+                    <label for="sortOrder">Sort:</label>
+                    <select id="sortOrder" class="select-input">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="feed-container">
+            <!-- Loading Indicator -->
+            <div id="loadingState" class="state-container">
+                <div class="spinner-wrapper">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <p>Retrieving latest release notes from Google Cloud...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="state-container hidden">
+                <div class="error-illustration">⚠️</div>
+                <h2>Failed to Load Release Notes</h2>
+                <p id="errorMessage">Something went wrong while connecting to the backend. Please try again.</p>
+                <button id="retryBtn" class="btn btn-secondary mt-4">Retry Now</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="state-container hidden">
+                <div class="empty-illustration">🔍</div>
+                <h2>No Updates Found</h2>
+                <p>We couldn't find any updates matching your search query or filter criteria.</p>
+                <button id="resetFiltersBtn" class="btn btn-secondary mt-4">Reset Filters</button>
+            </div>
+
+            <!-- Release Notes List -->
+            <div id="releasesList" class="releases-list hidden">
+                <!-- Javascript will inject cards here -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Data automatically parsed from Google Cloud Feeds. Developer Edition.</p>
+            <p id="cacheInfo" class="cache-info"></p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweetModal" class="modal-overlay hidden" aria-hidden="true" role="dialog">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <span class="x-logo">𝕏</span>
+                    <h2>Compose Tweet</h2>
+                </div>
+                <button id="closeModalBtn" class="close-modal-btn" aria-label="Close Modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Mock Twitter Interface -->
+                <div class="tweet-preview-box">
+                    <div class="tweet-avatar">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2005/svg' viewBox='0 0 24 24' fill='%25239ca3af'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Avatar">
+                    </div>
+                    <div class="tweet-main">
+                        <div class="tweet-user-info">
+                            <span class="tweet-name">You</span>
+                            <span class="tweet-handle">@cloud_developer</span>
+                        </div>
+                        
+                        <div class="tweet-composer-area">
+                            <textarea id="tweetTextarea" placeholder="What's happening?" rows="5" maxlength="500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character counter and indicator -->
+                <div class="tweet-footer-actions">
+                    <div class="character-counter-wrapper">
+                        <div class="progress-ring-container">
+                            <svg class="progress-ring" width="30" height="30">
+                                <circle class="progress-ring-circle-bg" stroke="#1f2937" stroke-width="3" fill="transparent" r="10" cx="15" cy="15"/>
+                                <circle id="progressRingCircle" class="progress-ring-circle" stroke="#3b82f6" stroke-width="3" fill="transparent" r="10" cx="15" cy="15"/>
+                            </svg>
+                        </div>
+                        <span id="charCounter">0 / 280</span>
+                    </div>
+                    <span id="charCountWarning" class="warning-text hidden">Exceeds the 280-character Twitter limit. We will trim or warn.</span>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="copyTweetBtn" class="btn btn-secondary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/>
+                    </svg>
+                    <span>Copy Text</span>
+                </button>
+                <button id="postTweetBtn" class="btn btn-twitter">
+                    <!-- Custom Inline Twitter Icon -->
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2005/svg">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Post to 𝕏</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
