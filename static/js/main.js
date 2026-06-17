@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const refreshBtn = document.getElementById('refreshBtn');
     const retryBtn = document.getElementById('retryBtn');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
     
     // Search & Filter elements
     const searchInput = document.getElementById('searchInput');
@@ -130,6 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
         activeSort = e.target.value;
         applyFiltersAndSort();
     });
+
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', exportToCSV);
+    }
 
     // Tweet modal close handlers
     closeModalBtn.addEventListener('click', closeTweetModal);
@@ -341,6 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             </svg>
                             <span>Tweet</span>
                         </button>
+                        <button class="btn-copy-card-action" title="Copy release note text" data-id="${item.id}">
+                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
                         <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="btn-link-action" title="View official release notes">
                             <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2005/svg">
                                 <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z" fill="currentColor"/>
@@ -363,6 +374,23 @@ document.addEventListener('DOMContentLoaded', () => {
             // Set event listener for Tweeting
             const tweetBtn = card.querySelector('.btn-tweet-action');
             tweetBtn.addEventListener('click', () => openTweetModal(item));
+
+            // Set event listener for Copying
+            const copyBtn = card.querySelector('.btn-copy-card-action');
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(item.text_content);
+                    const btnSpan = copyBtn.querySelector('span');
+                    btnSpan.textContent = 'Copied!';
+                    copyBtn.disabled = true;
+                    setTimeout(() => {
+                        btnSpan.textContent = 'Copy';
+                        copyBtn.disabled = false;
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy: ', err);
+                }
+            });
 
             releasesList.appendChild(card);
         });
@@ -514,5 +542,55 @@ document.addEventListener('DOMContentLoaded', () => {
         const twitterIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
         window.open(twitterIntentUrl, '_blank', 'noopener,noreferrer');
         closeTweetModal();
+    }
+
+    function exportToCSV() {
+        if (filteredReleases.length === 0) {
+            alert('No records available to export.');
+            return;
+        }
+
+        // Headers
+        const headers = ['Date', 'Category', 'Update Content', 'Link'];
+        
+        // Rows
+        const rows = filteredReleases.map(item => [
+            item.date,
+            item.category,
+            item.text_content,
+            item.link
+        ]);
+
+        // Construct CSV string
+        const csvContent = [
+            headers.join(','),
+            ...rows.map(row => row.map(val => {
+                // Escape double quotes and wrap in double quotes
+                const escaped = String(val).replace(/"/g, '""');
+                return `"${escaped}"`;
+            }).join(','))
+        ].join('\n');
+
+        // Create blob and download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        
+        // Custom filename showing date/category if filtered
+        let filename = 'bigquery_release_notes';
+        if (activeFilter !== 'All') {
+            filename += `_${activeFilter.toLowerCase()}`;
+        }
+        if (activeSearch.trim() !== '') {
+            filename += '_filtered';
+        }
+        filename += '.csv';
+
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 });

@@ -652,7 +652,8 @@ a:hover {
     transform: scale(1.03);
 }
 
-.btn-link-action {
+.btn-link-action,
+.btn-copy-card-action {
     background: rgba(255, 255, 255, 0.03);
     color: var(--text-secondary);
     border: 1px solid var(--border-color);
@@ -666,10 +667,35 @@ a:hover {
     transition: all var(--transition-fast);
 }
 
-.btn-link-action:hover {
+.btn-link-action:hover,
+.btn-copy-card-action:hover {
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-primary);
     border-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1.02);
+}
+
+.btn-export-csv {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 0.5rem 0.85rem;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.btn-export-csv:hover {
+    background: #10b981;
+    color: #ffffff;
+    border-color: #10b981;
+    transform: translateY(-1px);
 }
 
 .action-icon {
