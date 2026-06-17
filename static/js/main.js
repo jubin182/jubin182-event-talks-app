@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const retryBtn = document.getElementById('retryBtn');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    const resultsTally = document.getElementById('resultsTally');
     
     // Search & Filter elements
     const searchInput = document.getElementById('searchInput');
@@ -53,6 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyTweetBtn = document.getElementById('copyTweetBtn');
     const postTweetBtn = document.getElementById('postTweetBtn');
     const charCountWarning = document.getElementById('charCountWarning');
+    const autoTrimBtn = document.getElementById('autoTrimBtn');
+    let previouslyFocusedElement = null;
 
     // Progress Ring settings (Radius: 10, Circumference: ~62.83)
     const ringRadius = 10;
@@ -157,6 +161,68 @@ document.addEventListener('DOMContentLoaded', () => {
         exportCsvBtn.addEventListener('click', exportToCSV);
     }
 
+    // Back to top scroll handler
+    if (backToTopBtn) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    // Auto-Trim handler
+    if (autoTrimBtn) {
+        autoTrimBtn.addEventListener('click', () => {
+            if (!selectedRelease) return;
+            
+            const categoryLabel = selectedRelease.category.toUpperCase();
+            const link = selectedRelease.link;
+            const hashtags = "#BigQuery #GoogleCloud";
+            
+            const metaPrefix = `BigQuery ${categoryLabel} (${selectedRelease.date}): `;
+            const metaSuffix = `\n\nRead more: ${link}\n${hashtags}`;
+            
+            const metaLength = metaPrefix.length + metaSuffix.length;
+            const availableBodySpace = 280 - metaLength - 2; // -2 for quotes
+            
+            if (availableBodySpace > 0) {
+                let bodyText = selectedRelease.text_content;
+                bodyText = bodyText.substring(0, availableBodySpace - 3) + '...';
+                tweetTextarea.value = `${metaPrefix}"${bodyText}"${metaSuffix}`;
+                updateCharCounter();
+            }
+        });
+    }
+
+    // Focus trapping inside Tweet Modal
+    tweetModal.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        
+        const focusableElements = tweetModal.querySelectorAll(
+            'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [tabindex="0"], [contenteditable]'
+        );
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        
+        if (e.shiftKey) { // Shift + Tab
+            if (document.activeElement === firstElement) {
+                lastElement.focus();
+                e.preventDefault();
+            }
+        } else { // Tab
+            if (document.activeElement === lastElement) {
+                firstElement.focus();
+                e.preventDefault();
+            }
+        }
+    });
+
     // Tweet modal close handlers
     closeModalBtn.addEventListener('click', closeTweetModal);
     tweetModal.addEventListener('click', (e) => {
@@ -194,6 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         errorState.classList.add('hidden');
         emptyState.classList.add('hidden');
         releasesList.classList.add('hidden');
+        if (resultsTally) resultsTally.classList.add('hidden');
 
         try {
             const response = await fetch(`/api/releases?refresh=${forceRefresh}`);
@@ -321,6 +388,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         renderReleases();
+
+        // Update query results tally
+        if (resultsTally) {
+            if (activeSearch.trim() !== '' || activeFilter !== 'All') {
+                resultsTally.classList.remove('hidden');
+                const count = filteredReleases.length;
+                const filterText = activeFilter === 'All' ? 'updates' : `${activeFilter.toLowerCase()} updates`;
+                const searchQueryText = activeSearch.trim() !== '' ? ` matching "${activeSearch}"` : '';
+                resultsTally.textContent = `Found ${count} ${filterText}${searchQueryText}`;
+            } else {
+                resultsTally.classList.add('hidden');
+            }
+        }
     }
 
     // ==========================================================================
@@ -333,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filteredReleases.length === 0) {
             releasesList.classList.add('hidden');
             emptyState.classList.remove('hidden');
+            if (resultsTally) resultsTally.classList.add('hidden');
             return;
         }
 
@@ -488,6 +569,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         updateCharCounter();
         
+        // Save current focus for trapping / restoring
+        previouslyFocusedElement = document.activeElement;
+        
         // Focus textarea and set cursor at end
         tweetTextarea.focus();
         tweetTextarea.setSelectionRange(0, 0); // focus start or end
@@ -501,6 +585,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Restore copy button text
         copyTweetBtn.querySelector('span').textContent = 'Copy Text';
         copyTweetBtn.disabled = false;
+        
+        // Restore focus
+        if (previouslyFocusedElement && previouslyFocusedElement.focus) {
+            previouslyFocusedElement.focus();
+        }
     }
 
     function updateCharCounter() {
@@ -520,16 +609,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 progressRingCircle.style.stroke = '#ef4444'; // Red
                 charCounter.style.color = '#ef4444';
                 charCountWarning.classList.remove('hidden');
+                if (autoTrimBtn) autoTrimBtn.classList.remove('hidden');
                 postTweetBtn.disabled = true;
             } else if (textLength > 250) {
                 progressRingCircle.style.stroke = '#f59e0b'; // Amber
                 charCounter.style.color = '#f59e0b';
                 charCountWarning.classList.add('hidden');
+                if (autoTrimBtn) autoTrimBtn.classList.add('hidden');
                 postTweetBtn.disabled = false;
             } else {
                 progressRingCircle.style.stroke = '#3b82f6'; // Blue
                 charCounter.style.color = 'var(--text-secondary)';
                 charCountWarning.classList.add('hidden');
+                if (autoTrimBtn) autoTrimBtn.classList.add('hidden');
                 postTweetBtn.disabled = false;
             }
         }
@@ -570,6 +662,12 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('No records available to export.');
             return;
         }
+
+        // CSV feedback
+        const btnSpan = exportCsvBtn.querySelector('span');
+        const originalText = btnSpan.textContent;
+        btnSpan.textContent = 'Exported!';
+        exportCsvBtn.disabled = true;
 
         // Headers
         const headers = ['Date', 'Category', 'Update Content', 'Link'];
@@ -613,5 +711,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+
+        setTimeout(() => {
+            btnSpan.textContent = originalText;
+            exportCsvBtn.disabled = false;
+        }, 2000);
     }
 });

@@ -1231,3 +1231,164 @@ body.light-theme .modal-actions {
     border-top-color: rgba(0, 0, 0, 0.08);
 }
 
+/* ==========================================================================
+   UX Additions & Enhancements
+   ========================================================================== */
+/* Results Tally */
+.results-tally {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    padding-left: 0.25rem;
+    animation: fadeIn 0.3s ease;
+}
+.results-tally.hidden {
+    display: none;
+}
+
+/* Skeletons Loading */
+.skeleton-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.skeleton-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.skeleton-header {
+    display: flex;
+    gap: 1rem;
+}
+
+.skeleton-badge {
+    width: 80px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+
+.skeleton-date {
+    width: 120px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    animation: pulseSkeleton 1.5s infinite ease-in-out;
+    animation-delay: 0.2s;
+}
+
+.skeleton-line {
+    width: 100%;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    animation: pulseSkeleton 1.5s infinite ease-in-out;
+    animation-delay: 0.4s;
+}
+
+.skeleton-line.short {
+    width: 60%;
+}
+
+@keyframes pulseSkeleton {
+    0% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+    100% { opacity: 0.4; }
+}
+
+body.light-theme .skeleton-card {
+    background: rgba(0, 0, 0, 0.02);
+}
+body.light-theme .skeleton-badge,
+body.light-theme .skeleton-date {
+    background: rgba(0, 0, 0, 0.05);
+}
+body.light-theme .skeleton-line {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+/* warning-action-group & Trim Button */
+.warning-action-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-trim-action {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all var(--transition-fast);
+}
+
+.btn-trim-action:hover {
+    background: #f59e0b;
+    color: #ffffff;
+    border-color: #f59e0b;
+}
+
+.btn-trim-action.hidden {
+    display: none;
+}
+
+/* Floating Back to Top Button */
+.back-to-top-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all var(--transition-smooth);
+    z-index: 90;
+}
+
+.back-to-top-btn.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    filter: brightness(1.1);
+}
+
+.back-to-top-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+

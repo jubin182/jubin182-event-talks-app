@@ -135,13 +135,37 @@
 
         <!-- Main Content Area -->
         <main class="feed-container">
+            <div id="resultsTally" class="results-tally hidden">Showing 0 updates</div>
+
             <!-- Loading Indicator -->
             <div id="loadingState" class="state-container">
-                <div class="spinner-wrapper">
-                    <div class="double-bounce1"></div>
-                    <div class="double-bounce2"></div>
+                <div class="skeleton-list">
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
                 </div>
-                <p>Retrieving latest release notes from Google Cloud...</p>
+                <p class="loading-text">Retrieving latest release notes from Google Cloud...</p>
             </div>
 
             <!-- Error State -->
@@ -213,7 +237,10 @@
                         </div>
                         <span id="charCounter">0 / 280</span>
                     </div>
-                    <span id="charCountWarning" class="warning-text hidden">Exceeds the 280-character Twitter limit. We will trim or warn.</span>
+                    <div class="warning-action-group">
+                        <span id="charCountWarning" class="warning-text hidden">Exceeds 280-character limit.</span>
+                        <button id="autoTrimBtn" class="btn-trim-action hidden" title="Automatically trim description to fit">Auto-Trim</button>
+                    </div>
                 </div>
             </div>
             
@@ -234,6 +261,13 @@
             </div>
         </div>
     </div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTopBtn" class="back-to-top-btn" title="Back to Top" aria-label="Back to Top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2005/svg">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
 
     <!-- Script -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
