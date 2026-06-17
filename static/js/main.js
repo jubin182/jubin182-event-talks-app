@@ -41,6 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cache Info
     const cacheInfo = document.getElementById('cacheInfo');
 
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
     // Tweet Modal Elements
     const tweetModal = document.getElementById('tweetModal');
     const closeModalBtn = document.getElementById('closeModalBtn');
@@ -59,6 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
         progressRingCircle.style.strokeDashoffset = ringCircumference;
     }
 
+    // Theme Switcher Initialization
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'light') {
+        document.body.classList.add('light-theme');
+    }
+
     // Initialize application
     fetchReleaseNotes(false);
 
@@ -69,6 +78,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Refresh handlers
     refreshBtn.addEventListener('click', () => fetchReleaseNotes(true));
     retryBtn.addEventListener('click', () => fetchReleaseNotes(true));
+
+    // Theme Switcher Handler
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            let theme = 'dark';
+            if (document.body.classList.contains('light-theme')) {
+                theme = 'light';
+            }
+            localStorage.setItem('theme', theme);
+        });
+    }
     
     // Search input
     searchInput.addEventListener('input', (e) => {
